@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { ProjectList } from "@/components/site/project-list";
 import {
   achievements,
@@ -78,9 +79,20 @@ function Experience() {
 
 function Achievements() {
   return (
-    <ul className="divide-y divide-black/10">
+    <ul className="space-y-4">
       {achievements.map((item) => (
-        <li key={item.title} className="py-6 first:pt-0 last:pb-0">
+        <li
+          key={item.title}
+          className="relative isolate overflow-hidden rounded-2xl border border-black/10 bg-white/40 p-6 md:p-8"
+        >
+          {/* Event photo as a soft background, fading out toward the text */}
+          <Image
+            src={item.image}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 100vw, 900px"
+            className="-z-10 object-cover opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent)] md:opacity-40 md:[mask-image:linear-gradient(to_left,black_15%,transparent_75%)]"
+          />
           <div className="flex flex-wrap items-center gap-3">
             <Pill dark>{item.badge}</Pill>
             <p className="font-mono text-xs text-black/40">{item.kicker}</p>

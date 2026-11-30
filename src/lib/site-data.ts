@@ -3,6 +3,8 @@ import marboysLogo from "@/img/Marboys.jpg";
 import sweetsAndBakedLogo from "@/img/Sweets&Baked.jpg";
 import theExquisiteLogo from "@/img/Theexquisite.jpg";
 import ratoPhLogo from "@/img/RatoPh.jpg";
+import huaweiGroupPhoto from "@/img/Huawei_Reward_Groupshot.jpeg";
+import speakerPhoto from "@/img/Speaker1.jpeg";
 
 export const profile = {
   name: "Joshua Fronda",
@@ -193,6 +195,7 @@ export const experience = [
 export const achievements = [
   {
     title: "10th Huawei ICT Competition 2025–2026",
+    image: huaweiGroupPhoto,
     kicker: "Innovation Track · Philippines",
     badge: "2nd Place",
     description:
@@ -205,6 +208,7 @@ export const achievements = [
   },
   {
     title: "Trick or Tech: The AI Dilemma",
+    image: speakerPhoto,
     kicker: "Resource Speaker · Tech Talk",
     badge: "Speaker",
     description:

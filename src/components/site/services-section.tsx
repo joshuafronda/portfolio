@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { WobbleCard } from "@/components/ui/wobble-card";
+import speakerPhoto from "@/img/Speaker3.jpeg";
 import { projectImages } from "@/lib/project-images";
 import { profile } from "@/lib/site-data";
 
@@ -75,9 +76,9 @@ export function ServicesSection() {
               </a>
             </div>
             <Image
-              src={projectImages["Marboys POS & Management System"]}
+              src={speakerPhoto}
               width={500}
-              alt=""
+              alt="Joshua with students after a tech talk, holding a certificate of appreciation"
               className="absolute -right-6 -bottom-6 h-auto w-[45%] rounded-xl object-contain sm:-right-10 sm:-bottom-10 sm:w-[500px] sm:rounded-2xl md:-right-[40%] lg:-right-[20%]"
             />
           </WobbleCard>
