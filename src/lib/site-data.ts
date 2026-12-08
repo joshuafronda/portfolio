@@ -296,11 +296,15 @@ export const projectLinks: Record<string, string> = {
     "https://drive.google.com/file/d/1DjFJuMGMWOFGlqmzXZVtJDB9OSwXwCy9/view?usp=sharing",
   "Project Go": "/background",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
+  RatoPH: "https://ratophotobooth.web.app/",
+  "Sweets & Baked": "https://sweets-baked.vercel.app/",
 };
 
 export const projectSites: Record<string, string> = {
   "Marboys Website": "https://marboys-2019.web.app/",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
+  RatoPH: "https://ratophotobooth.web.app/",
+  "Sweets & Baked": "https://sweets-baked.vercel.app/",
 };
 
 export const projectPdfs: Record<string, string> = {
