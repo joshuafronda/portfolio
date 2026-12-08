@@ -160,7 +160,7 @@ export const experience = [
   {
     period: "2026 — Present",
     role: "Full Stack Developer",
-    org: "Assistly Pro",
+    org: "Assistly Pro - Remote US Based",
     points: [
       "Working full-time as a Full Stack Developer for US-based Assistly Pro (remote)",
       "Developing and maintaining custom web and mobile applications using modern full-stack technologies",
