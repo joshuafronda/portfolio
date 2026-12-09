@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { ProjectList } from "@/components/site/project-list";
+import {
+  EducationProjectButton,
+  ProjectList,
+} from "@/components/site/project-list";
+import { PhotoGallery } from "@/components/site/photo-gallery";
 import {
   achievements,
   certifications,
@@ -109,6 +113,7 @@ function Achievements() {
               </div>
             ))}
           </dl>
+          <PhotoGallery photos={item.photos} variant="button" />
         </li>
       ))}
     </ul>
@@ -132,6 +137,27 @@ function Education() {
               {item.status === "in-progress" && <Pill>In progress</Pill>}
             </div>
             <p className="mt-1 text-black/60">{item.note}</p>
+            {item.project && <EducationProjectButton which={item.project} />}
+            {item.scholarship && (
+              <div className="mt-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h5 className="text-lg font-semibold tracking-tight">
+                    {item.scholarship.title}
+                  </h5>
+                  <Pill>{item.scholarship.period}</Pill>
+                </div>
+                <p className="mt-1 text-sm text-black/60">{item.scholarship.org}</p>
+                <ul className="mt-4 space-y-2">
+                  {item.scholarship.items.map((award) => (
+                    <li key={award.title} className="text-sm/6">
+                      <span className="font-medium text-black">{award.title}</span>
+                      <span className="text-black/40"> · {award.date}</span>
+                    </li>
+                  ))}
+                </ul>
+                <PhotoGallery photos={item.scholarship.photos} />
+              </div>
+            )}
           </div>
         </li>
       ))}

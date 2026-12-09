@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { WobbleCard } from "@/components/ui/wobble-card";
-import speakerPhoto from "@/img/Speaker3.jpeg";
+import speakerPhoto from "@/img/Speakers/Speaker3.jpeg";
 import { projectImages } from "@/lib/project-images";
 import { profile } from "@/lib/site-data";
 

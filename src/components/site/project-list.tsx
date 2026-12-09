@@ -4,12 +4,21 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image, { type StaticImageData } from "next/image";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useOutsideClick } from "@/hooks/use-outside-click";
-import { projectImages } from "@/lib/project-images";
 import {
+  projectGallery,
+  projectImages,
+  projectTeamPhotos,
+  type GalleryPhoto,
+} from "@/lib/project-images";
+import {
+  capstoneProject,
   featuredProjects,
+  mastersProjects,
   moreProjects,
+  type ProjectFeature,
+  projectDocs,
   projectPdfs,
   projectSites,
 } from "@/lib/site-data";
@@ -21,31 +30,70 @@ type Project = {
   description: string;
   tags: readonly string[];
   image?: StaticImageData;
+  team?: StaticImageData;
+  gallery?: readonly GalleryPhoto[];
+  features?: readonly ProjectFeature[];
+  meta?: readonly { label: string; value: string }[];
+  featuresLabel?: string;
+  highlight?: string;
   site?: string;
-  pdf?: string;
+  docs: readonly { label: string; href: string }[];
 };
 
+function docsFor(title: string) {
+  const pdf = projectPdfs[title];
+  return projectDocs[title] ?? (pdf ? [{ label: "Docs PDF", href: pdf }] : []);
+}
+
 function toProject(
-  project: (typeof featuredProjects)[number] | (typeof moreProjects)[number],
+  project:
+    | (typeof featuredProjects)[number]
+    | (typeof moreProjects)[number]
+    | (typeof mastersProjects)[number]
+    | typeof capstoneProject,
   category: string,
-  index: number
+  uid: string
 ): Project {
   return {
-    uid: String(index),
+    uid,
     title: project.title,
     category,
     description: project.description,
     tags: project.tags,
     image: projectImages[project.title],
+    team: projectTeamPhotos[project.title],
+    gallery: projectGallery[project.title],
+    features: "features" in project ? project.features : undefined,
+    meta: "meta" in project ? project.meta : undefined,
+    featuresLabel: "featuresLabel" in project ? project.featuresLabel : undefined,
     site: projectSites[project.title],
-    pdf: projectPdfs[project.title],
+    docs: docsFor(project.title),
   };
 }
 
 const projects: Project[] = [
   ...featuredProjects.map((p) => ({ p, category: "Client work" })),
   ...moreProjects.map((p) => ({ p, category: "Web development" })),
-].map(({ p, category }, index) => toProject(p, category, index));
+].map(({ p, category }, index) => toProject(p, category, String(index)));
+
+// Projects opened from a degree in Education.
+const educationProjects = {
+  masters: {
+    label: "Projects",
+    project: mastersProjects[0]
+      ? toProject(mastersProjects[0], "Master's project", "masters-0")
+      : undefined,
+  },
+  capstone: {
+    label: "Capstone project",
+    project: {
+      ...toProject(capstoneProject, "BSIT Capstone project", "capstone-0"),
+      highlight: "My BSIT capstone thesis, and one of my best outputs.",
+    },
+  },
+} as const;
+
+export type EducationProjectKey = keyof typeof educationProjects;
 
 function LinkButton({
   href,
@@ -72,6 +120,251 @@ function LinkButton({
   );
 }
 
+function ProjectLinks({ project }: { project: Project }) {
+  if (!project.site && project.docs.length === 0) return null;
+  return (
+    <div className="mt-6 flex flex-wrap gap-3">
+      {project.site && (
+        <LinkButton href={project.site} primary>
+          Visit site
+        </LinkButton>
+      )}
+      {project.docs.map((doc) => (
+        <LinkButton key={doc.href} href={doc.href}>
+          {doc.label}
+        </LinkButton>
+      ))}
+    </div>
+  );
+}
+
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, transition: { duration: 0.05 } },
+};
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <h4 className="font-mono text-[11px] tracking-[0.2em] text-black/40 uppercase">
+      {children}
+    </h4>
+  );
+}
+
+// `label` shows as a small tag on the photo; leave it out for no tag.
+type Slide = { src: StaticImageData; alt: string; label?: string; position: string };
+
+// A swipeable row of photos with arrows, dots and a label for the current
+// photo. Anything passed as children is laid over the bottom of it.
+function PhotoSlider({
+  slides,
+  label,
+  className,
+  children,
+}: {
+  slides: readonly Slide[];
+  label: string;
+  className: string;
+  children?: React.ReactNode;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+
+  const goTo = (next: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+  };
+
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track || track.clientWidth === 0) return;
+    setIndex(Math.round(track.scrollLeft / track.clientWidth));
+  };
+
+  const hasMany = slides.length > 1;
+  const current = slides[index];
+
+  return (
+    <div className={`relative w-full shrink-0 overflow-hidden bg-neutral-900 ${className}`}>
+      <motion.div
+        ref={trackRef}
+        onScroll={onScroll}
+        initial={{ opacity: 0, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, transition: { duration: 0.05 } }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        aria-label={label}
+        aria-roledescription="carousel"
+        className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((slide, i) => (
+          <div
+            key={i}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${slides.length}`}
+            className="relative h-full w-full shrink-0 snap-center"
+          >
+            <Image
+              src={slide.src}
+              alt={slide.alt}
+              fill
+              sizes="(max-width: 768px) 100vw, 768px"
+              className={`object-cover ${slide.position}`}
+            />
+          </div>
+        ))}
+      </motion.div>
+
+      {children && (
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/0" />
+      )}
+
+      <div className="absolute top-4 left-4 flex items-center gap-3">
+        {current?.label && (
+          <span className="pointer-events-none rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+            {current.label}
+          </span>
+        )}
+        {hasMany && (
+          <div className="flex gap-1.5 rounded-full bg-black/30 px-2 py-1.5 backdrop-blur">
+            {slides.map((slide, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === index}
+                className={`h-1.5 cursor-pointer rounded-full transition-all ${i === index ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"}`}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {hasMany && (
+        <>
+          <button
+            type="button"
+            onClick={() => goTo(index - 1)}
+            disabled={index === 0}
+            aria-label="Previous photo"
+            className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-black shadow-sm backdrop-blur transition hover:bg-white disabled:pointer-events-none disabled:opacity-0"
+          >
+            <ChevronLeft className="size-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => goTo(index + 1)}
+            disabled={index === slides.length - 1}
+            aria-label="Next photo"
+            className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-black shadow-sm backdrop-blur transition hover:bg-white disabled:pointer-events-none disabled:opacity-0"
+          >
+            <ChevronRight className="size-5" aria-hidden="true" />
+          </button>
+        </>
+      )}
+
+      {children}
+    </div>
+  );
+}
+
+// Slides for a project: its screenshot or output photo, then the team
+// photo. A project with its own gallery shows only the gallery photos.
+function projectSlides(project: Project, caseStudy: boolean): Slide[] {
+  const slides: Slide[] = [];
+  if (project.image && !project.gallery) {
+    slides.push({
+      src: project.image,
+      alt: caseStudy ? `The ${project.title} prototype` : `${project.title} screenshot`,
+      label: caseStudy ? "Output" : "Screenshot",
+      position: caseStudy ? "object-center" : "object-top",
+    });
+  }
+  for (const photo of project.gallery ?? []) {
+    slides.push({ ...photo, position: "object-[center_70%]" });
+  }
+  if (project.team) {
+    slides.push({
+      src: project.team,
+      alt: `The team behind ${project.title}, standing with the prototype`,
+      label: "The team",
+      position: "object-[center_35%]",
+    });
+  }
+  return slides;
+}
+
+// Hero for case studies: the photo slider with the title laid over it.
+function CaseStudyHero({ project, id }: { project: Project; id: string }) {
+  return (
+    <PhotoSlider
+      slides={projectSlides(project, true)}
+      label={`${project.title} photos`}
+      className="h-72 sm:h-[26rem]"
+    >
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 sm:p-10">
+        <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] tracking-[0.2em] text-white uppercase ring-1 ring-white/25 backdrop-blur">
+          {project.category}
+        </span>
+        <motion.h3
+          layoutId={`title-${project.title}-${id}`}
+          id={`title-${project.uid}-${id}`}
+          className="mt-3 max-w-xl text-2xl/tight font-semibold tracking-tight text-balance text-white sm:text-4xl/tight"
+        >
+          {project.title}
+        </motion.h3>
+      </div>
+    </PhotoSlider>
+  );
+}
+
+function CaseStudyBody({ project }: { project: Project }) {
+  return (
+    <motion.div {...fadeUp} transition={{ delay: 0.1 }} className="space-y-10">
+      {project.meta && (
+        <ul className="space-y-1">
+          {project.meta.map((item) => (
+            <li key={item.label} className="text-sm font-medium text-black/70">
+              {item.value}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <section>
+        <SectionLabel>Overview</SectionLabel>
+        <p className="mt-3 text-base/7 text-black/70 sm:text-lg/8">{project.description}</p>
+        {project.tags.length > 0 && (
+          <p className="mt-3 text-sm text-black/50">{project.tags.join(" · ")}</p>
+        )}
+      </section>
+
+      {project.features && (
+        <section>
+          <SectionLabel>{project.featuresLabel ?? "Key features"}</SectionLabel>
+          <ul className="mt-4 space-y-4">
+            {project.features.map((feature) => (
+              <li
+                key={feature.title}
+                className="grid gap-1 sm:grid-cols-[12rem_1fr] sm:gap-6"
+              >
+                <p className="font-semibold tracking-tight text-black">{feature.title}</p>
+                <p className="text-sm/6 text-black/60">{feature.points.join(" ")}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <ProjectLinks project={project} />
+    </motion.div>
+  );
+}
+
 function ProjectDialog({
   project,
   id,
@@ -89,6 +382,9 @@ function ProjectDialog({
     closeRef.current?.focus();
   }, []);
 
+  // Projects with features get the fuller case-study layout.
+  const caseStudy = Boolean(project.features);
+
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center p-0 sm:p-6">
       <motion.div
@@ -97,7 +393,7 @@ function ProjectDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`title-${project.uid}-${id}`}
-        className="relative flex h-full w-full max-w-2xl flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:rounded-3xl"
+        className={`relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:rounded-3xl ${caseStudy ? "max-w-3xl" : "max-w-2xl"}`}
       >
         <button
           ref={closeRef}
@@ -109,7 +405,15 @@ function ProjectDialog({
           <X className="size-4" aria-hidden="true" />
         </button>
 
-        {project.image && (
+        {!caseStudy && project.gallery && (
+          <PhotoSlider
+            slides={projectSlides(project, false)}
+            label={`${project.title} photos`}
+            className="h-64 sm:h-96"
+          />
+        )}
+
+        {!caseStudy && !project.gallery && project.image && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -126,6 +430,14 @@ function ProjectDialog({
         </motion.div>
         )}
 
+        {caseStudy ? (
+          <div className="overflow-y-auto">
+            <CaseStudyHero project={project} id={id} />
+            <div className="p-6 sm:p-10">
+              <CaseStudyBody project={project} />
+            </div>
+          </div>
+        ) : (
         <div className="overflow-y-auto p-6 sm:p-8">
           <p className="font-mono text-xs tracking-widest text-black/40 uppercase">
             {project.category}
@@ -156,19 +468,14 @@ function ProjectDialog({
               ))}
             </ul>
             )}
-            <p className="mt-5 text-base/7 text-black/70">{project.description}</p>
-            {(project.site || project.pdf) && (
-              <div className="mt-6 flex flex-wrap gap-3">
-                {project.site && (
-                  <LinkButton href={project.site} primary>
-                    Visit site
-                  </LinkButton>
-                )}
-                {project.pdf && <LinkButton href={project.pdf}>Docs PDF</LinkButton>}
-              </div>
+            {project.highlight && (
+              <p className="mt-5 font-medium text-black">{project.highlight}</p>
             )}
+            <p className="mt-5 text-base/7 text-black/70">{project.description}</p>
+            <ProjectLinks project={project} />
           </motion.div>
         </div>
+        )}
       </motion.div>
     </div>
   );
@@ -213,7 +520,9 @@ function ProjectRow({
   );
 }
 
-export function ProjectList() {
+// One open project at a time: focus returns to the button that opened it,
+// Escape closes it and the page behind does not scroll.
+function useProjectDialog() {
   const [active, setActive] = useState<Project | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const id = useId();
@@ -242,10 +551,10 @@ export function ProjectList() {
     };
   }, [active]);
 
-  return (
-    <MotionConfig reducedMotion="user">
-      {typeof document !== "undefined" &&
-        createPortal(
+  const dialog =
+    typeof document === "undefined"
+      ? null
+      : createPortal(
           <>
             <AnimatePresence>
               {active && (
@@ -270,7 +579,17 @@ export function ProjectList() {
             </AnimatePresence>
           </>,
           document.body
-        )}
+        );
+
+  return { id, open, dialog };
+}
+
+export function ProjectList() {
+  const { id, open, dialog } = useProjectDialog();
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {dialog}
 
       <ul id="project-list" className="w-full">
         {projects.map((project) => (
@@ -282,6 +601,29 @@ export function ProjectList() {
           />
         ))}
       </ul>
+    </MotionConfig>
+  );
+}
+
+// The button under a degree in Education that opens its project.
+export function EducationProjectButton({ which }: { which: EducationProjectKey }) {
+  const { id, open, dialog } = useProjectDialog();
+  const { label, project } = educationProjects[which];
+  if (!project) return null;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {dialog}
+      <motion.button
+        type="button"
+        layoutId={`card-${project.title}-${id}`}
+        onClick={(event) => open(project, event.currentTarget)}
+        aria-label={`${label}: ${project.title}`}
+        className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black/80"
+      >
+        {label}
+        <ArrowUpRight className="size-4" aria-hidden="true" />
+      </motion.button>
     </MotionConfig>
   );
 }

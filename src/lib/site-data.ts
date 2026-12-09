@@ -1,10 +1,15 @@
 import type { StaticImageData } from "next/image";
-import marboysLogo from "@/img/Marboys.jpg";
+import marboysLogo from "@/img/Marboys/Marboys.jpg";
 import sweetsAndBakedLogo from "@/img/Sweets&Baked.jpg";
 import theExquisiteLogo from "@/img/Theexquisite.jpg";
 import ratoPhLogo from "@/img/RatoPh.jpg";
 import huaweiGroupPhoto from "@/img/Huawei_Reward_Groupshot.jpeg";
-import speakerPhoto from "@/img/Speaker1.jpeg";
+import speakerPhoto from "@/img/Speakers/Speaker1.jpeg";
+import speakerCrowdPhoto from "@/img/Speakers/Speaker2.jpeg";
+import speakerCertificatePhoto from "@/img/Speakers/Speaker3.jpeg";
+import huaweiAwardPhoto from "@/img/Huawei_Reward.jpeg";
+import shellGraduationPhoto from "@/img/Shell_Graduate/Shell-graduation.jpg";
+import shellMilestonePhoto from "@/img/Shell_Graduate/Shell-milestone-award.jpg";
 
 export const profile = {
   name: "Joshua Fronda",
@@ -40,18 +45,57 @@ export const rightNow = [
   "Exploring agentic dev workflows (Claude, Cursor)",
 ];
 
-export const education = [
+export const education: readonly {
+  status: "in-progress" | "done";
+  period: string;
+  title: string;
+  note: string;
+  // Shows a button that opens this project (see project-list.tsx).
+  project?: "masters" | "capstone";
+  scholarship?: {
+    title: string;
+    period: string;
+    org: string;
+    items: readonly { title: string; date: string }[];
+    photos: readonly { src: StaticImageData; alt: string }[];
+  };
+}[] = [
   {
     status: "in-progress",
     period: "2025 – Present",
     title: "Master of Information Technology",
     note: "Batangas State University — Graduate School",
+    project: "masters",
   },
   {
     status: "done",
     period: "2021 – 2025",
     title: "BSIT — Business Analytics",
-    note: "Completed",
+    note: "Batangas State University — The National Engineering University",
+    project: "capstone",
+    scholarship: {
+      title: "STEP Scholars",
+      period: "2024 – 2025",
+      org: "Pilipinas Shell Foundation, Inc.",
+      items: [
+        { title: "Science and Technology Education Program (STEP)", date: "Aug 2025" },
+        { title: "The Milestone Awardee", date: "Aug 2025" },
+        {
+          title: "Leadership Enhancement and Attitude Development (LEAD)",
+          date: "Jun 2025",
+        },
+      ],
+      photos: [
+        {
+          src: shellGraduationPhoto,
+          alt: "Joshua and his mother at the Pilipinas Shell Foundation STEP and STLC Scholars graduation ceremony",
+        },
+        {
+          src: shellMilestonePhoto,
+          alt: "Joshua holding his STEP certificate of completion and Milestone Awardee certificate",
+        },
+      ],
+    },
   },
 ];
 
@@ -93,36 +137,31 @@ export const skillGroups = [
 
 export const featuredProjects = [
   {
-    title: "Marboys Website",
+    title: "Marboys Website & POS System",
     tag: "Live Client Work",
     description:
-      "A live client-commissioned business website for Marboys — a modern, responsive web presence with a dynamic landing page, product highlights, brand story, and a contact gateway. Built and deployed on Firebase Hosting, mobile-first and performance-optimized.",
-    tags: ["Firebase", "Responsive", "Client Work"],
+      "A website for their customers and a POS for their staff.",
+    tags: ["Website", "POS", "Analytics"],
     gradient: "from-orange-400 via-rose-400 to-purple-500",
-  },
-  {
-    title: "Marboys POS & Management System",
-    tag: "Live Client Work",
-    description:
-      "A full-featured Point-of-Sale and Business Management System covering order processing, inventory, and sales analytics — with receipt generation, low-stock alerts, sales dashboards, and role-based access for staff and admin.",
-    tags: ["Full-Stack", "POS", "Analytics"],
-    gradient: "from-sky-400 via-indigo-400 to-violet-500",
+    featuresLabel: "What I built for Marboys",
+    features: [
+      {
+        title: "Professional website",
+        points: ["Shows Marboys to their customers."],
+      },
+      {
+        title: "POS & Management System",
+        points: ["Runs their orders, inventory and sales."],
+      },
+    ],
   },
   {
     title: "Project Go",
     tag: "Live Client Work",
     description:
-      "Role-based workflows with rigid permissions mapped to Owners, Managers, Finance, and Engineers — view only what matters to you. Real-time collaboration and messaging stay attached to project context.",
+      "A project workspace where owners, managers, finance and engineers each see only what they need, with real-time chat.",
     tags: ["Real-time", "RBAC", "Collaboration"],
     gradient: "from-emerald-400 via-teal-400 to-cyan-500",
-  },
-  {
-    title: "EASYtizen",
-    tag: "Live Client Work",
-    description:
-      "An integrated web and mobile application for document requests and data analytics — bringing digital barangay management to residents and staff alike.",
-    tags: ["Web + Mobile", "GovTech", "Data"],
-    gradient: "from-amber-400 via-orange-400 to-red-500",
   },
   // Details pending: add a description, link and screenshot when ready.
   // The tag is the kind of business.
@@ -149,12 +188,61 @@ export const featuredProjects = [
   },
 ] as const;
 
+// My BSIT capstone. Shown only from the BSIT entry in Education.
+export const capstoneProject = {
+  title: "EASYtizen",
+  description:
+    "A web and mobile app for barangay document requests and data analytics.",
+  tags: ["Web + Mobile", "GovTech", "Data"],
+} as const;
+
 // Extra (non-client) projects. Empty for now; add entries to show them again.
 export const moreProjects: readonly {
   title: string;
   description: string;
   tags: readonly string[];
 }[] = [];
+
+// Master's of Information Technology projects. Output and team photos
+// live in project-images.ts, keyed by title.
+export type ProjectFeature = { title: string; points: readonly string[] };
+
+export const mastersProjects: readonly {
+  title: string;
+  description: string;
+  tags: readonly string[];
+  meta: readonly { label: string; value: string }[];
+  features: readonly ProjectFeature[];
+}[] = [
+  {
+    title: "Smart Poultry Farm Monitoring and Controlling System",
+    description:
+      "An IoT system that monitors and controls a poultry house in real time, for healthier birds and lower costs.",
+    tags: ["IoT", "Automation", "Data analytics"],
+    meta: [
+      { label: "Program", value: "Master of Information Technology" },
+      {
+        label: "School",
+        value: "Batangas State University — The National Engineering University",
+      },
+      { label: "Built with", value: "IoT sensors & automated controls" },
+    ],
+    features: [
+      {
+        title: "Real-time monitoring",
+        points: ["Temperature, humidity, air quality and light, tracked live."],
+      },
+      {
+        title: "Climate control",
+        points: ["Ventilation, heating and cooling adjust on their own."],
+      },
+      {
+        title: "Smart lighting",
+        points: ["Programmable LEDs that copy natural daylight."],
+      },
+    ],
+  },
+];
 
 export const experience = [
   {
@@ -205,6 +293,13 @@ export const achievements = [
       { label: "Students", value: "2,900+" },
       { label: "Scope", value: "PH National" },
     ],
+    photos: [
+      { src: huaweiGroupPhoto, alt: "Group photo from the Huawei ICT Competition 2025–2026" },
+      {
+        src: huaweiAwardPhoto,
+        alt: "Second Prize certificate, medal and prizes from the Huawei ICT Competition 2025–2026",
+      },
+    ],
   },
   {
     title: "Trick or Tech: The AI Dilemma",
@@ -214,6 +309,14 @@ export const achievements = [
     description:
       "Invited as a Resource Speaker for the tech talk hosted by the CICS Department of Batangas State University — TNEU, Mabini Campus.",
     stats: [{ label: "Hosted by", value: "CICS Mabini — BatStateU TNEU" }],
+    photos: [
+      { src: speakerPhoto, alt: "Joshua at the Trick or Tech: The AI Dilemma tech talk" },
+      { src: speakerCrowdPhoto, alt: "Students at the Trick or Tech tech talk" },
+      {
+        src: speakerCertificatePhoto,
+        alt: "Joshua with students after the tech talk, holding a certificate of appreciation",
+      },
+    ],
   },
 ] as const;
 
@@ -291,9 +394,7 @@ export const projectDesigns: Record<string, ProjectDesign> = {
 };
 
 export const projectLinks: Record<string, string> = {
-  "Marboys Website": "https://marboys-2019.web.app/",
-  "Marboys POS & Management System":
-    "https://drive.google.com/file/d/1DjFJuMGMWOFGlqmzXZVtJDB9OSwXwCy9/view?usp=sharing",
+  "Marboys Website & POS System": "https://marboys-2019.web.app/",
   "Project Go": "/background",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
   RatoPH: "https://ratophotobooth.web.app/",
@@ -301,17 +402,30 @@ export const projectLinks: Record<string, string> = {
 };
 
 export const projectSites: Record<string, string> = {
-  "Marboys Website": "https://marboys-2019.web.app/",
+  "Marboys Website & POS System": "https://marboys-2019.web.app/",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
   RatoPH: "https://ratophotobooth.web.app/",
   "Sweets & Baked": "https://sweets-baked.vercel.app/",
 };
 
+// One "Docs PDF" button per project (older pages use this).
 export const projectPdfs: Record<string, string> = {
-  "Marboys Website":
+  "Marboys Website & POS System":
     "https://drive.google.com/file/d/10OU8cXXACVD-fhRuoX6Ig9ilDTTwkFT6/view?usp=sharing",
-  "Marboys POS & Management System":
-    "https://drive.google.com/file/d/1DjFJuMGMWOFGlqmzXZVtJDB9OSwXwCy9/view?usp=sharing",
+};
+
+// Projects with more than one document get a button for each.
+export const projectDocs: Record<string, readonly { label: string; href: string }[]> = {
+  "Marboys Website & POS System": [
+    {
+      label: "Website docs",
+      href: "https://drive.google.com/file/d/10OU8cXXACVD-fhRuoX6Ig9ilDTTwkFT6/view?usp=sharing",
+    },
+    {
+      label: "POS docs",
+      href: "https://drive.google.com/file/d/1DjFJuMGMWOFGlqmzXZVtJDB9OSwXwCy9/view?usp=sharing",
+    },
+  ],
 };
 
 export const certifications = [
@@ -319,12 +433,8 @@ export const certifications = [
   { title: "Cybersecurity", issuer: "Asian Development Bank (ADB)", date: "Dec 2025" },
   { title: "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate", issuer: "Oracle", date: "Dec 2025" },
   { title: "Introduction to Data Science", issuer: "Cisco", date: "Nov 2025" },
-  { title: "Science and Technology Education Program", issuer: "Pilipinas Shell Foundation, Inc.", date: "Aug 2025" },
-  { title: "The Milestone Awardee", issuer: "Pilipinas Shell Foundation, Inc.", date: "Aug 2025" },
-  { title: "Leadership Enhancement and Attitude Development (LEAD)", issuer: "Pilipinas Shell Foundation, Inc.", date: "Jun 2025" },
   { title: "AWS Academy Cloud Architecting", issuer: "Amazon Web Services (AWS)", date: "May 2025" },
   { title: "AWS Academy Cloud Foundations", issuer: "Amazon Web Services (AWS)", date: "Apr 2025" },
-  { title: "Tech Nexus 2024: Empowering Campus Innovators", issuer: "DEVCON Philippines", date: "Dec 2024" },
 ] as const;
 
 // Businesses I've worked with. A client without a `logo` is shown as text.
