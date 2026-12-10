@@ -4,6 +4,12 @@ import projectGo from "@/img/ProjectGo/projectgo1.png";
 import projectGoLogin from "@/img/ProjectGo/projectgo2.png";
 import sweetsAndBakedBanner from "@/img/Sweets&Baked/BG.png";
 import theExquisiteBanner from "@/img/TheExquisite/BG.png";
+import ratoPhLogo from "@/img/RatoPH/RatoPh.jpg";
+import kapehHero from "@/img/KapehPOS/KapehPOS-hero.jpg";
+import kapehMenu from "@/img/KapehPOS/KapehPOS-menu.jpg";
+import kapehRoles from "@/img/KapehPOS/KapehPOS-every-role.jpg";
+import kapehOwner from "@/img/KapehPOS/KapehPOS-owner.jpg";
+import kapehWeBuild from "@/img/KapehPOS/KapehPOS-we-build.jpg";
 import poultryOutput from "@/img/Masters_Project/Output-banner.jpg";
 import poultryTeam from "@/img/Masters_Project/Team-crop.jpg";
 import marboysPosInUse1 from "@/img/Marboys/POS-in-use-1.jpg";
@@ -23,6 +29,7 @@ export const projectImages: Record<string, StaticImageData> = {
 export const projectBanners: Record<string, StaticImageData> = {
   "Sweets & Baked": sweetsAndBakedBanner,
   "The Exquisite": theExquisiteBanner,
+  RatoPH: ratoPhLogo,
 };
 
 // Team photos shown inside a project's pop-up, keyed by project title.
@@ -32,9 +39,22 @@ export const projectTeamPhotos: Record<string, StaticImageData> = {
 
 // Extra photos shown in a project's pop-up slider, after its screenshot.
 // `position` sets which part of the photo stays in view when it is cropped.
-export type GalleryPhoto = { src: StaticImageData; alt: string; position?: string };
+// `fit: "contain"` shows the whole photo instead, for posters with text.
+export type GalleryPhoto = {
+  src: StaticImageData;
+  alt: string;
+  position?: string;
+  fit?: "contain";
+};
 
 export const projectGallery: Record<string, readonly GalleryPhoto[]> = {
+  "Coffee POS": [
+    { src: kapehHero, alt: "Coffee POS poster: made for your coffee shop", fit: "contain" },
+    { src: kapehMenu, alt: "Coffee POS poster: menu close-up", fit: "contain" },
+    { src: kapehRoles, alt: "Coffee POS poster: every role", fit: "contain" },
+    { src: kapehOwner, alt: "Coffee POS poster: owner control", fit: "contain" },
+    { src: kapehWeBuild, alt: "Coffee POS poster: we build your POS system", fit: "contain" },
+  ],
   "Project Go": [
     { src: projectGo, alt: "The Project Go workspace", position: "object-top" },
     { src: projectGoLogin, alt: "The Project Go sign-in page", position: "object-center" },

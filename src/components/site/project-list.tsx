@@ -37,6 +37,8 @@ type Project = {
   features?: readonly ProjectFeature[];
   meta?: readonly { label: string; value: string }[];
   photosOnly?: boolean;
+  posters?: boolean;
+  gradient?: string;
   moreInfo?: boolean;
   highlight?: string;
   site?: string;
@@ -70,6 +72,8 @@ function toProject(
     features: "features" in project ? project.features : undefined,
     meta: "meta" in project ? project.meta : undefined,
     photosOnly: "photosOnly" in project ? project.photosOnly : undefined,
+    posters: "posters" in project ? project.posters : undefined,
+    gradient: "gradient" in project ? project.gradient : undefined,
     moreInfo: "moreInfo" in project ? project.moreInfo : undefined,
     site: projectSites[project.title],
     docs: docsFor(project.title),
@@ -78,7 +82,7 @@ function toProject(
 
 const projects: Project[] = [
   ...featuredProjects.map((p) => ({ p, category: "Client work" })),
-  ...moreProjects.map((p) => ({ p, category: "Web development" })),
+  ...moreProjects.map((p) => ({ p, category: "Web app" })),
 ].map(({ p, category }, index) => toProject(p, category, String(index)));
 
 // Projects opened from a degree in Education.
@@ -177,7 +181,13 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 // `label` shows as a small tag on the photo; leave it out for no tag.
-type Slide = { src: StaticImageData; alt: string; label?: string; position: string };
+type Slide = {
+  src: StaticImageData;
+  alt: string;
+  label?: string;
+  position: string;
+  fit?: "contain";
+};
 
 // A swipeable row of photos with arrows, dots and a label for the current
 // photo. Anything passed as children is laid over the bottom of it.
@@ -236,7 +246,7 @@ function PhotoSlider({
               alt={slide.alt}
               fill
               sizes="(max-width: 768px) 100vw, 1200px"
-              className={`object-cover ${slide.position}`}
+              className={`${slide.fit === "contain" ? "object-contain" : "object-cover"} ${slide.position}`}
             />
           </div>
         ))}
@@ -384,7 +394,7 @@ function MoreInfo({ project }: { project: Project }) {
 // Hero for case studies: the photo slider with the title laid over it.
 // Photo-only projects fill the whole pop-up, with the buttons on the photo.
 function CaseStudyHero({ project, id }: { project: Project; id: string }) {
-  const height = project.photosOnly ? "h-dvh sm:h-[90vh]" : "h-72 sm:h-[26rem]";
+  const height = project.photosOnly ? "h-[70dvh] sm:h-[75vh]" : "h-72 sm:h-[26rem]";
   return (
     <PhotoSlider
       slides={projectSlides(project, true)}
@@ -472,17 +482,19 @@ function ProjectDialog({
   // Projects with features, or photo-only ones, get the case-study layout.
   const caseStudy = Boolean(project.features || project.photosOnly);
   let panelWidth = caseStudy ? "max-w-3xl" : "max-w-2xl";
-  if (project.photosOnly) panelWidth = "max-w-6xl";
+  if (project.photosOnly) panelWidth = "max-w-4xl";
+  // Posters are 4:5, so a 75vh-tall pop-up is 60vh wide.
+  if (project.posters) panelWidth = "max-w-[60vh]";
 
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center p-0 sm:p-6">
+    <div className="fixed inset-0 z-[100] grid place-items-center p-4 sm:p-6">
       <motion.div
         ref={panelRef}
         layoutId={`card-${project.title}-${id}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`title-${project.uid}-${id}`}
-        className={`relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:rounded-3xl ${panelWidth}`}
+        className={`relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-3xl bg-white ${panelWidth}`}
       >
         <button
           ref={closeRef}
@@ -513,7 +525,7 @@ function ProjectDialog({
               src={project.banner}
               alt={`${project.title} banner`}
               sizes="(max-width: 672px) 100vw, 672px"
-              className="h-auto w-full"
+              className="h-auto max-h-[50vh] w-full bg-white object-contain"
             />
           </motion.div>
         )}
@@ -588,7 +600,19 @@ function ProjectDialog({
   );
 }
 
-function ProjectRow({
+// The picture on a project's card: its first gallery photo, its banner or
+// its screenshot. Posters keep their top (the headline) in view.
+function coverFor(project: Project) {
+  const first = project.gallery?.[0];
+  if (first) {
+    const position = project.posters ? "object-top" : first.position;
+    return { src: first.src, position: position ?? "object-[center_70%]" };
+  }
+  const src = project.banner ?? project.image;
+  return src ? { src, position: "object-center" } : undefined;
+}
+
+function ProjectCard({
   project,
   id,
   onOpen,
@@ -597,30 +621,40 @@ function ProjectRow({
   id: string;
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
+  const cover = coverFor(project);
   return (
-    <li className="border-t border-black/10 last:border-b">
+    <li>
       <motion.button
         type="button"
         layoutId={`card-${project.title}-${id}`}
         onClick={(event) => onOpen(event.currentTarget)}
-        className="group grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-4 py-6 text-left md:gap-8 md:py-8"
+        className={`group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br text-left md:rounded-3xl ${project.gradient ?? "from-neutral-700 to-neutral-900"}`}
       >
-        <span className="min-w-0">
+        {cover && (
+          <Image
+            src={cover.src}
+            alt=""
+            fill
+            sizes="50vw"
+            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${cover.position}`}
+          />
+        )}
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+
+        <span className="absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-full bg-white/90 text-black backdrop-blur transition-transform duration-300 group-hover:rotate-45 md:top-4 md:right-4 md:size-10">
+          <ArrowUpRight className="size-3.5 md:size-4" aria-hidden="true" />
+        </span>
+
+        <span className="absolute inset-x-0 bottom-0 p-3 md:p-6">
+          <span className="font-mono text-[9px] tracking-[0.15em] text-white/70 uppercase md:text-[11px] md:tracking-[0.2em]">
+            {project.category}
+          </span>
           <motion.span
             layoutId={`title-${project.title}-${id}`}
-            className="block text-2xl font-semibold tracking-tight text-black transition-transform duration-300 group-hover:translate-x-1 md:text-4xl"
+            className="mt-0.5 block text-base/tight font-semibold tracking-tight text-white md:mt-1 md:text-3xl"
           >
             {project.title}
           </motion.span>
-          <span className="mt-2 block text-sm text-black/50">
-            {[project.category, ...project.tags].join(" · ")}
-          </span>
-        </span>
-
-        <span className="flex items-center justify-self-end">
-          <span className="grid size-10 place-items-center rounded-full border border-black/15 text-black transition-all duration-300 group-hover:rotate-45 group-hover:border-black group-hover:bg-black group-hover:text-white md:size-12">
-            <ArrowUpRight className="size-4 md:size-5" aria-hidden="true" />
-          </span>
         </span>
       </motion.button>
     </li>
@@ -698,9 +732,9 @@ export function ProjectList() {
     <MotionConfig reducedMotion="user">
       {dialog}
 
-      <ul id="project-list" className="w-full">
+      <ul id="project-list" className="grid w-full grid-cols-2 gap-3 md:gap-5">
         {projects.map((project) => (
-          <ProjectRow
+          <ProjectCard
             key={project.title}
             project={project}
             id={id}

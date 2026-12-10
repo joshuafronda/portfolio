@@ -195,11 +195,26 @@ export const capstoneProject = {
 } as const;
 
 // Extra (non-client) projects. Empty for now; add entries to show them again.
+// Our own products, shown without a client name.
 export const moreProjects: readonly {
   title: string;
   description: string;
   tags: readonly string[];
-}[] = [];
+  photosOnly?: boolean;
+  moreInfo?: boolean;
+  posters?: boolean;
+}[] = [
+  {
+    title: "Coffee POS",
+    description:
+      "A coffee shop POS with its own screens for the owner, cashier and barista: orders, payments, stock, shifts and sales reports.",
+    tags: [],
+    // Poster-shaped full-photo pop-up; the dots button shows the description.
+    photosOnly: true,
+    moreInfo: true,
+    posters: true,
+  },
+];
 
 // Master's of Information Technology projects. Output and team photos
 // live in project-images.ts, keyed by title.
@@ -397,6 +412,7 @@ export const projectDesigns: Record<string, ProjectDesign> = {
 };
 
 export const projectLinks: Record<string, string> = {
+  "Coffee POS": "https://kapehpos.vercel.app",
   "Marboys Website & POS System": "https://marboys-2019.web.app/",
   "Project Go": "/background",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
@@ -405,6 +421,7 @@ export const projectLinks: Record<string, string> = {
 };
 
 export const projectSites: Record<string, string> = {
+  "Coffee POS": "https://kapehpos.vercel.app",
   "Marboys Website & POS System": "https://marboys-2019.web.app/",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
   RatoPH: "https://ratophotobooth.web.app/",

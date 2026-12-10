@@ -37,7 +37,7 @@ const projectCards: BentoCardData[] = [
     pdf: projectPdfs[project.title],
   })),
   ...moreProjects.map((project) => ({
-    label: "Web development",
+    label: "Web app",
     title: project.title,
     description: project.description,
     tags: project.tags,
