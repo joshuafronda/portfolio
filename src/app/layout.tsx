@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 
-import { SiteFloatingNav } from "@/components/site/site-floating-nav";
-
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,7 +18,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={geistSans.variable}>
       <body>
         {children}
-        <SiteFloatingNav />
       </body>
     </html>
   );

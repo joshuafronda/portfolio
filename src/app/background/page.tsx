@@ -4,7 +4,7 @@ import { BackgroundExplorer } from "@/components/background-explorer";
 import type { BranchedMenuItem } from "@/components/BranchedMenu";
 import MagicBento, { type BentoCardData } from "@/components/MagicBento";
 import { projectImages } from "@/lib/project-images";
-import huaweiReward from "@/img/Huawei_Reward.jpeg";
+import huaweiReward from "@/img/Huawei/Huawei_Reward.jpeg";
 import speaker from "@/img/Speakers/Speaker1.jpeg";
 import {
   achievements,

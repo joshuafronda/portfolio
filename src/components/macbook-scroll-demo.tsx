@@ -5,8 +5,9 @@ import { TextHoverEffect } from "@/components/ui/text-hover-effect";
 import { ContainerTextFlip } from "@/components/ui/container-text-flip";
 import Lanyard from "@/components/Lanyard";
 // Card version of the photo: head moved down so the clip does not cover it.
-import lanyardImage from "@/img/Lanyardimage-card.jpg";
+import lanyardImage from "@/img/ID/Lanyardimage-card.jpg";
 import { profile } from "@/lib/site-data";
+import { SiteFloatingNav } from "@/components/site/site-floating-nav";
 
 // Hidden for now. Set to true to bring the MacBook back.
 const SHOW_MACBOOK = false;
@@ -25,6 +26,8 @@ export default function MacbookScrollDemo() {
           <Lanyard frontImage={lanyardImage.src} backImage="/card-back.png" size={0.35} />
         </div>
       )}
+
+      <SiteFloatingNav />
 
       {SHOW_MACBOOK && (
       <div className="relative z-10">

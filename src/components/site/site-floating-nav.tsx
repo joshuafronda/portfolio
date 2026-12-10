@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiGithub } from "react-icons/si";
@@ -15,22 +14,24 @@ const items: NavItem[] = [
   { title: "GitHub", icon: SiGithub, href: profile.github },
 ];
 
+// A round bar at the top middle of the first screen; scrolls away with it.
 export function SiteFloatingNav() {
-  const pathname = usePathname();
-  if (pathname === "/background") return null;
-
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">
-      <div className="pointer-events-auto relative origin-bottom scale-[0.75] rounded-2xl p-[3px] md:scale-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)]">
+    <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center md:top-6">
+      <div className="pointer-events-auto relative origin-top scale-[0.75] rounded-full p-[3px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] md:scale-90">
         <LiquidMetal
-          className="rounded-2xl"
+          className="rounded-full"
           colorBack="#aaaaac"
           colorTint="#ffffff"
           speed={0.4}
           repetition={4}
           distortion={0.15}
         />
-        <FloatingNav items={items} className="relative z-10" />
+        <FloatingNav
+          items={items}
+          className="relative z-10"
+          navClassName="rounded-full py-3"
+        />
       </div>
     </div>
   );

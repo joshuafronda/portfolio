@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import gsap from "gsap";
 
@@ -349,18 +349,8 @@ export const FloatingNav = React.forwardRef<HTMLDivElement, FloatingNavProps>(
         ref
     ) => {
         const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-        const [direction, setDirection] = useState(0);
         // Default to not darker for nav itself, but buttons handle colors
         // We removed isDark check as styles in globals.css handle it via .dark selector
-
-        const handleMouseEnter = (index: number) => {
-            if (hoveredIndex !== null && index !== hoveredIndex) {
-                setDirection(index > hoveredIndex ? 1 : -1);
-            }
-            setHoveredIndex(index);
-        };
-
-        const getTooltipPosition = (index: number) => index * 52 + 12;
 
         return (
             <div
@@ -375,70 +365,8 @@ export const FloatingNav = React.forwardRef<HTMLDivElement, FloatingNavProps>(
                         "backdrop-blur-xl shadow-2xl justify-center",
                         navClassName
                     )}
-                    onMouseLeave={() => {
-                        setHoveredIndex(null);
-                        setDirection(0);
-                    }}
+                    onMouseLeave={() => setHoveredIndex(null)}
                 >
-                    <AnimatePresence>
-                        {hoveredIndex !== null && (
-                            <motion.div
-                                layout
-                                initial={{ opacity: 0, scale: 0.92, y: 12 }}
-                                animate={{
-                                    opacity: 1,
-                                    scale: 1,
-                                    y: -60,
-                                    x: getTooltipPosition(hoveredIndex),
-                                }}
-                                exit={{ opacity: 0, scale: 0.92, y: 12 }}
-                                transition={{ type: 'spring', stiffness: 120, damping: 18 }}
-                                className="absolute top-0 left-0 pointer-events-none z-30"
-                            >
-                                <div
-                                    className={cn(
-                                        'px-5 py-2 rounded-lg',
-                                        'bg-black text-white dark:bg-white dark:text-black',
-                                        'shadow-md flex items-center justify-center',
-                                        'border border-neutral-700 dark:border-neutral-300',
-                                        'min-w-[100px] '
-                                    )}
-                                >
-                                    <div className="relative h-4 flex items-center justify-center overflow-hidden w-full">
-                                        <AnimatePresence mode="popLayout" custom={direction}>
-                                            <motion.span
-                                                key={items[hoveredIndex].title}
-                                                custom={direction}
-                                                initial={{
-                                                    x: direction > 0 ? 35 : -35,
-                                                    opacity: 0,
-                                                    filter: 'blur(6px)',
-                                                }}
-                                                animate={{
-                                                    x: 0,
-                                                    opacity: 1,
-                                                    filter: 'blur(0px)',
-                                                }}
-                                                exit={{
-                                                    x: direction > 0 ? -35 : 35,
-                                                    opacity: 0,
-                                                    filter: 'blur(6px)',
-                                                }}
-                                                transition={{
-                                                    duration: 0.3,
-                                                    ease: 'easeOut',
-                                                }}
-                                                className="text-[13px] font-medium tracking-wide whitespace-nowrap"
-                                            >
-                                                {items[hoveredIndex].title}
-                                            </motion.span>
-                                        </AnimatePresence>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
                     {items.map((el, index) => {
                         const Icon = el.icon;
                         const isHovered = hoveredIndex === index;
@@ -459,10 +387,11 @@ export const FloatingNav = React.forwardRef<HTMLDivElement, FloatingNavProps>(
                         return (
                             <div
                                 key={el.title}
-                                onMouseEnter={() => handleMouseEnter(index)}
+                                onMouseEnter={() => setHoveredIndex(index)}
                                 onClick={handleClick}
                                 className="relative w-10 h-10 flex items-center justify-center cursor-pointer"
                                 role="button"
+                                aria-label={el.title}
                                 tabIndex={0}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter' || e.key === ' ') {

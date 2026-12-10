@@ -4,11 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image, { type StaticImageData } from "next/image";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Ellipsis, X } from "lucide-react";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import {
   projectGallery,
   projectImages,
+  projectBanners,
   projectTeamPhotos,
   type GalleryPhoto,
 } from "@/lib/project-images";
@@ -30,11 +31,13 @@ type Project = {
   description: string;
   tags: readonly string[];
   image?: StaticImageData;
+  banner?: StaticImageData;
   team?: StaticImageData;
   gallery?: readonly GalleryPhoto[];
   features?: readonly ProjectFeature[];
   meta?: readonly { label: string; value: string }[];
-  featuresLabel?: string;
+  photosOnly?: boolean;
+  moreInfo?: boolean;
   highlight?: string;
   site?: string;
   docs: readonly { label: string; href: string }[];
@@ -61,11 +64,13 @@ function toProject(
     description: project.description,
     tags: project.tags,
     image: projectImages[project.title],
+    banner: projectBanners[project.title],
     team: projectTeamPhotos[project.title],
     gallery: projectGallery[project.title],
     features: "features" in project ? project.features : undefined,
     meta: "meta" in project ? project.meta : undefined,
-    featuresLabel: "featuresLabel" in project ? project.featuresLabel : undefined,
+    photosOnly: "photosOnly" in project ? project.photosOnly : undefined,
+    moreInfo: "moreInfo" in project ? project.moreInfo : undefined,
     site: projectSites[project.title],
     docs: docsFor(project.title),
   };
@@ -95,18 +100,31 @@ const educationProjects = {
 
 export type EducationProjectKey = keyof typeof educationProjects;
 
+const linkLooks = {
+  light: {
+    primary: "bg-black text-white hover:bg-black/80",
+    plain: "bg-black/5 text-black hover:bg-black/10",
+  },
+  onPhoto: {
+    primary: "bg-white text-black hover:bg-white/85",
+    plain: "bg-white/15 text-white backdrop-blur hover:bg-white/25",
+  },
+};
+
+type LinkTone = keyof typeof linkLooks;
+
 function LinkButton({
   href,
   primary,
+  tone,
   children,
 }: {
   href: string;
   primary?: boolean;
+  tone: LinkTone;
   children: React.ReactNode;
 }) {
-  const look = primary
-    ? "bg-black text-white hover:bg-black/80"
-    : "bg-black/5 text-black hover:bg-black/10";
+  const look = primary ? linkLooks[tone].primary : linkLooks[tone].plain;
   return (
     <a
       href={href}
@@ -120,17 +138,23 @@ function LinkButton({
   );
 }
 
-function ProjectLinks({ project }: { project: Project }) {
+function ProjectLinks({
+  project,
+  tone = "light",
+}: {
+  project: Project;
+  tone?: LinkTone;
+}) {
   if (!project.site && project.docs.length === 0) return null;
   return (
-    <div className="mt-6 flex flex-wrap gap-3">
+    <div className="pointer-events-auto mt-6 flex flex-wrap gap-3">
       {project.site && (
-        <LinkButton href={project.site} primary>
+        <LinkButton href={project.site} primary tone={tone}>
           Visit site
         </LinkButton>
       )}
       {project.docs.map((doc) => (
-        <LinkButton key={doc.href} href={doc.href}>
+        <LinkButton key={doc.href} href={doc.href} tone={tone}>
           {doc.label}
         </LinkButton>
       ))}
@@ -211,7 +235,7 @@ function PhotoSlider({
               src={slide.src}
               alt={slide.alt}
               fill
-              sizes="(max-width: 768px) 100vw, 768px"
+              sizes="(max-width: 768px) 100vw, 1200px"
               className={`object-cover ${slide.position}`}
             />
           </div>
@@ -285,7 +309,7 @@ function projectSlides(project: Project, caseStudy: boolean): Slide[] {
     });
   }
   for (const photo of project.gallery ?? []) {
-    slides.push({ ...photo, position: "object-[center_70%]" });
+    slides.push({ ...photo, position: photo.position ?? "object-[center_70%]" });
   }
   if (project.team) {
     slides.push({
@@ -298,13 +322,74 @@ function projectSlides(project: Project, caseStudy: boolean): Slide[] {
   return slides;
 }
 
+// The dots button on a full-photo pop-up: shows or hides the description.
+function MoreInfo({ project }: { project: Project }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <div className="pointer-events-auto mt-4">
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={panelId}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.2 }}
+            className="mb-4 max-h-[50vh] max-w-xl space-y-3 overflow-y-auto"
+          >
+            {project.meta && (
+              <ul className="space-y-0.5">
+                {project.meta.map((item) => (
+                  <li key={item.label} className="text-sm font-medium text-white">
+                    {item.value}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {project.highlight && (
+              <p className="font-medium text-white">{project.highlight}</p>
+            )}
+            <p className="text-base/7 text-white/80">{project.description}</p>
+            {project.features && (
+              <ul className="space-y-1">
+                {project.features.map((feature) => (
+                  <li key={feature.title} className="text-sm/6 text-white/80">
+                    <span className="font-semibold text-white">{feature.title}:</span>{" "}
+                    {feature.points.join(" ")}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {project.tags.length > 0 && (
+              <p className="text-sm text-white/60">{project.tags.join(" · ")}</p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={open ? "Hide details" : "Show details"}
+        className="grid size-10 cursor-pointer place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25"
+      >
+        <Ellipsis className="size-5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 // Hero for case studies: the photo slider with the title laid over it.
+// Photo-only projects fill the whole pop-up, with the buttons on the photo.
 function CaseStudyHero({ project, id }: { project: Project; id: string }) {
+  const height = project.photosOnly ? "h-dvh sm:h-[90vh]" : "h-72 sm:h-[26rem]";
   return (
     <PhotoSlider
       slides={projectSlides(project, true)}
       label={`${project.title} photos`}
-      className="h-72 sm:h-[26rem]"
+      className={height}
     >
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 sm:p-10">
         <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] tracking-[0.2em] text-white uppercase ring-1 ring-white/25 backdrop-blur">
@@ -317,6 +402,8 @@ function CaseStudyHero({ project, id }: { project: Project; id: string }) {
         >
           {project.title}
         </motion.h3>
+        {project.moreInfo && <MoreInfo project={project} />}
+        {project.photosOnly && <ProjectLinks project={project} tone="onPhoto" />}
       </div>
     </PhotoSlider>
   );
@@ -345,7 +432,7 @@ function CaseStudyBody({ project }: { project: Project }) {
 
       {project.features && (
         <section>
-          <SectionLabel>{project.featuresLabel ?? "Key features"}</SectionLabel>
+          <SectionLabel>Key features</SectionLabel>
           <ul className="mt-4 space-y-4">
             {project.features.map((feature) => (
               <li
@@ -382,8 +469,10 @@ function ProjectDialog({
     closeRef.current?.focus();
   }, []);
 
-  // Projects with features get the fuller case-study layout.
-  const caseStudy = Boolean(project.features);
+  // Projects with features, or photo-only ones, get the case-study layout.
+  const caseStudy = Boolean(project.features || project.photosOnly);
+  let panelWidth = caseStudy ? "max-w-3xl" : "max-w-2xl";
+  if (project.photosOnly) panelWidth = "max-w-6xl";
 
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center p-0 sm:p-6">
@@ -393,7 +482,7 @@ function ProjectDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`title-${project.uid}-${id}`}
-        className={`relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:rounded-3xl ${caseStudy ? "max-w-3xl" : "max-w-2xl"}`}
+        className={`relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:rounded-3xl ${panelWidth}`}
       >
         <button
           ref={closeRef}
@@ -413,7 +502,23 @@ function ProjectDialog({
           />
         )}
 
-        {!caseStudy && !project.gallery && project.image && (
+        {!caseStudy && !project.gallery && project.banner && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.05 } }}
+            className="w-full shrink-0"
+          >
+            <Image
+              src={project.banner}
+              alt={`${project.title} banner`}
+              sizes="(max-width: 672px) 100vw, 672px"
+              className="h-auto w-full"
+            />
+          </motion.div>
+        )}
+
+        {!caseStudy && !project.gallery && !project.banner && project.image && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -433,9 +538,11 @@ function ProjectDialog({
         {caseStudy ? (
           <div className="overflow-y-auto">
             <CaseStudyHero project={project} id={id} />
-            <div className="p-6 sm:p-10">
-              <CaseStudyBody project={project} />
-            </div>
+            {!project.photosOnly && (
+              <div className="p-6 sm:p-10">
+                <CaseStudyBody project={project} />
+              </div>
+            )}
           </div>
         ) : (
         <div className="overflow-y-auto p-6 sm:p-8">

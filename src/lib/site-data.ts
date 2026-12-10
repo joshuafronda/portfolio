@@ -1,13 +1,13 @@
 import type { StaticImageData } from "next/image";
 import marboysLogo from "@/img/Marboys/Marboys.jpg";
-import sweetsAndBakedLogo from "@/img/Sweets&Baked.jpg";
-import theExquisiteLogo from "@/img/Theexquisite.jpg";
-import ratoPhLogo from "@/img/RatoPh.jpg";
-import huaweiGroupPhoto from "@/img/Huawei_Reward_Groupshot.jpeg";
+import sweetsAndBakedLogo from "@/img/Sweets&Baked/Sweets&Baked.jpg";
+import theExquisiteLogo from "@/img/TheExquisite/Theexquisite.jpg";
+import ratoPhLogo from "@/img/RatoPH/RatoPh.jpg";
+import huaweiGroupPhoto from "@/img/Huawei/Huawei_Reward_Groupshot.jpeg";
 import speakerPhoto from "@/img/Speakers/Speaker1.jpeg";
 import speakerCrowdPhoto from "@/img/Speakers/Speaker2.jpeg";
 import speakerCertificatePhoto from "@/img/Speakers/Speaker3.jpeg";
-import huaweiAwardPhoto from "@/img/Huawei_Reward.jpeg";
+import huaweiAwardPhoto from "@/img/Huawei/Huawei_Reward.jpeg";
 import shellGraduationPhoto from "@/img/Shell_Graduate/Shell-graduation.jpg";
 import shellMilestonePhoto from "@/img/Shell_Graduate/Shell-milestone-award.jpg";
 
@@ -143,24 +143,18 @@ export const featuredProjects = [
       "A website for their customers and a POS for their staff.",
     tags: ["Website", "POS", "Analytics"],
     gradient: "from-orange-400 via-rose-400 to-purple-500",
-    featuresLabel: "What I built for Marboys",
-    features: [
-      {
-        title: "Professional website",
-        points: ["Shows Marboys to their customers."],
-      },
-      {
-        title: "POS & Management System",
-        points: ["Runs their orders, inventory and sales."],
-      },
-    ],
+    // The pop-up shows only the photos and the buttons.
+    photosOnly: true,
   },
   {
     title: "Project Go",
     tag: "Live Client Work",
     description:
       "A project workspace where owners, managers, finance and engineers each see only what they need, with real-time chat.",
-    tags: ["Real-time", "RBAC", "Collaboration"],
+    tags: [],
+    // Full-photo pop-up; the dots button shows the description.
+    photosOnly: true,
+    moreInfo: true,
     gradient: "from-emerald-400 via-teal-400 to-cyan-500",
   },
   // Details pending: add a description, link and screenshot when ready.
@@ -176,14 +170,15 @@ export const featuredProjects = [
     title: "The Exquisite",
     tag: "Client Work",
     description: "Details coming soon.",
-    tags: ["Bouquet"],
+    tags: [],
     gradient: "from-stone-300 via-amber-200 to-rose-300",
   },
   {
     title: "Sweets & Baked",
     tag: "Client Work",
-    description: "Details coming soon.",
-    tags: ["Cake"],
+    description:
+      "When they were starting out, they needed a POS and a website to support their sales and keep track of everything. I built both for them.",
+    tags: [],
     gradient: "from-pink-300 via-fuchsia-300 to-purple-400",
   },
 ] as const;
@@ -194,6 +189,9 @@ export const capstoneProject = {
   description:
     "A web and mobile app for barangay document requests and data analytics.",
   tags: ["Web + Mobile", "GovTech", "Data"],
+  // Full-photo pop-up; the dots button shows the description.
+  photosOnly: true,
+  moreInfo: true,
 } as const;
 
 // Extra (non-client) projects. Empty for now; add entries to show them again.
@@ -213,12 +211,17 @@ export const mastersProjects: readonly {
   tags: readonly string[];
   meta: readonly { label: string; value: string }[];
   features: readonly ProjectFeature[];
+  photosOnly?: boolean;
+  moreInfo?: boolean;
 }[] = [
   {
     title: "Smart Poultry Farm Monitoring and Controlling System",
     description:
       "An IoT system that monitors and controls a poultry house in real time, for healthier birds and lower costs.",
     tags: ["IoT", "Automation", "Data analytics"],
+    // Full-photo pop-up; the dots button shows the details.
+    photosOnly: true,
+    moreInfo: true,
     meta: [
       { label: "Program", value: "Master of Information Technology" },
       {
