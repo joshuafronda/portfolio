@@ -181,6 +181,27 @@ export const featuredProjects = [
     tags: [],
     gradient: "from-pink-300 via-fuchsia-300 to-purple-400",
   },
+  {
+    title: "CHROMEIT™",
+    tag: "Client Work",
+    highlight: "Good pieces keep moving",
+    description:
+      "CHROMEIT™ is a thrift shop for ukay-ukay finds. It brings together streetwear, footwear and accessories from different eras. Open a piece to look closer at its shape, stitching and details. The photos are independent design studies created for this archive.",
+    tags: [],
+    gradient: "from-slate-300 via-slate-400 to-slate-600",
+    photosOnly: true,
+    moreInfo: true,
+  },
+  {
+    title: "Tidemark Timber",
+    tag: "Client Work",
+    description:
+      "Founded to simplify international procurement of Canadian softwood and hardwood fibre, Tidemark consolidates production across family-owned coastal and interior sawmills alongside dedicated Vancouver port reload yards.",
+    tags: [],
+    gradient: "from-indigo-400 via-indigo-600 to-slate-800",
+    photosOnly: true,
+    moreInfo: true,
+  },
 ] as const;
 
 // My BSIT capstone. Shown only from the BSIT entry in Education.
@@ -413,6 +434,7 @@ export const projectDesigns: Record<string, ProjectDesign> = {
 
 export const projectLinks: Record<string, string> = {
   "Coffee POS": "https://kapehpos.vercel.app",
+  "CHROMEIT™": "https://chromeit.web.app",
   "Marboys Website & POS System": "https://marboys-2019.web.app/",
   "Project Go": "/background",
   EASYtizen: "https://fir-config-6ca5c.web.app/",
@@ -421,6 +443,7 @@ export const projectLinks: Record<string, string> = {
 };
 
 export const projectSites: Record<string, string> = {
+  "CHROMEIT™": "https://chromeit.web.app",
   "Coffee POS": "https://kapehpos.vercel.app",
   "Marboys Website & POS System": "https://marboys-2019.web.app/",
   EASYtizen: "https://fir-config-6ca5c.web.app/",

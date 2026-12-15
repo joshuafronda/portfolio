@@ -5,6 +5,13 @@ import projectGoLogin from "@/img/ProjectGo/projectgo2.png";
 import sweetsAndBakedBanner from "@/img/Sweets&Baked/BG.png";
 import theExquisiteBanner from "@/img/TheExquisite/BG.png";
 import ratoPhLogo from "@/img/RatoPH/RatoPh.jpg";
+import chromeitMain from "@/img/Chromeit/Main.png";
+import chromeitShop from "@/img/Chromeit/1.png";
+import chromeitDrop from "@/img/Chromeit/2.png";
+import chromeitPiece from "@/img/Chromeit/3.png";
+import tidemarkMain from "@/img/Tidemark/main.png";
+import tidemarkQuote from "@/img/Tidemark/1.png";
+import tidemarkProducts from "@/img/Tidemark/2.png";
 import kapehHero from "@/img/KapehPOS/KapehPOS-hero.jpg";
 import kapehMenu from "@/img/KapehPOS/KapehPOS-menu.jpg";
 import kapehRoles from "@/img/KapehPOS/KapehPOS-every-role.jpg";
@@ -48,6 +55,17 @@ export type GalleryPhoto = {
 };
 
 export const projectGallery: Record<string, readonly GalleryPhoto[]> = {
+  "Tidemark Timber": [
+    { src: tidemarkMain, alt: "The Tidemark Timber home page", position: "object-top" },
+    { src: tidemarkQuote, alt: "The Tidemark Timber export quote form", position: "object-top" },
+    { src: tidemarkProducts, alt: "The Tidemark Timber products page", position: "object-top" },
+  ],
+  "CHROMEIT™": [
+    { src: chromeitMain, alt: "The CHROMEIT home page", position: "object-center" },
+    { src: chromeitShop, alt: "The CHROMEIT shop page with all pieces", position: "object-center" },
+    { src: chromeitDrop, alt: "A new drop on the CHROMEIT shop page", position: "object-center" },
+    { src: chromeitPiece, alt: "A CHROMEIT product page", position: "object-center" },
+  ],
   "Coffee POS": [
     { src: kapehHero, alt: "Coffee POS poster: made for your coffee shop", fit: "contain" },
     { src: kapehMenu, alt: "Coffee POS poster: menu close-up", fit: "contain" },

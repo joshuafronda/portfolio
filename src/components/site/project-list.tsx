@@ -72,6 +72,7 @@ function toProject(
     features: "features" in project ? project.features : undefined,
     meta: "meta" in project ? project.meta : undefined,
     photosOnly: "photosOnly" in project ? project.photosOnly : undefined,
+    highlight: "highlight" in project ? project.highlight : undefined,
     posters: "posters" in project ? project.posters : undefined,
     gradient: "gradient" in project ? project.gradient : undefined,
     moreInfo: "moreInfo" in project ? project.moreInfo : undefined,
